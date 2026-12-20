@@ -22,7 +22,3 @@ A clean, single-file web calculator for **Snipe for Animals** to estimate how lo
 ## Project Structure
 
 - `index.html` — Complete markup, CSS theme variables and animations, and client-side calculation/theme logic.
-
-## Notes
-
-- Remember to update the GitHub link `href` in `index.html` to point to your actual repository URL.
