@@ -614,29 +614,39 @@
     function formatDuration(totalSeconds) {
       if (totalSeconds <= 0) return "0 seconds";
 
-      const weekSec = 604800; // 7 * 24 * 3600
-      const daySec = 86400;   // 24 * 3600
-      const hourSec = 3600;
       const minSec = 60;
+      const hourSec = 3600;
+      const daySec = 86400;
+      const weekSec = daySec * 7;
+      const monthSec = Math.round(daySec * (365 / 12)); // ~30.42 days
+      const yearSec = daySec * 365;
+      const decadeSec = yearSec * 10;
+      const centurySec = yearSec * 100;
+      const millenniumSec = yearSec * 1000;
 
-      const weeks = Math.floor(totalSeconds / weekSec);
-      totalSeconds %= weekSec;
-
-      const days = Math.floor(totalSeconds / daySec);
-      totalSeconds %= daySec;
-
-      const hours = Math.floor(totalSeconds / hourSec);
-      totalSeconds %= hourSec;
-
-      const minutes = Math.floor(totalSeconds / minSec);
-      const seconds = totalSeconds % minSec;
+      const units = [
+        { sec: millenniumSec, singular: "millennium", plural: "millennia" },
+        { sec: centurySec,    singular: "century",    plural: "centuries" },
+        { sec: decadeSec,     singular: "decade",     plural: "decades" },
+        { sec: yearSec,       singular: "year",       plural: "years" },
+        { sec: monthSec,      singular: "month",      plural: "months" },
+        { sec: weekSec,       singular: "week",       plural: "weeks" },
+        { sec: daySec,        singular: "day",        plural: "days" },
+        { sec: hourSec,       singular: "hour",       plural: "hours" },
+        { sec: minSec,        singular: "minute",     plural: "minutes" },
+        { sec: 1,           singular: "second",     plural: "seconds" }
+      ];
 
       const parts = [];
-      if (weeks > 0) parts.push(`${weeks} ${weeks === 1 ? "week" : "weeks"}`);
-      if (days > 0) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
-      if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
-      if (minutes > 0) parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
-      if (seconds > 0) parts.push(`${seconds} ${seconds === 1 ? "second" : "seconds"}`);
+      let remaining = totalSeconds;
+
+      for (const unit of units) {
+        const count = Math.floor(remaining / unit.sec);
+        if (count > 0) {
+          remaining %= unit.sec;
+          parts.push(`${count} ${count === 1 ? unit.singular : unit.plural}`);
+        }
+      }
 
       if (parts.length === 1) return parts[0];
       return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
