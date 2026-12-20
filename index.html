@@ -324,7 +324,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     input {
@@ -353,56 +353,10 @@
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
     }
 
-    /* Quick target presets */
-    .presets {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .presets-label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-right: 2px;
-    }
-
-    .preset-btn {
-      padding: 5px 10px;
-      font-family: 'Roboto', sans-serif;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text);
-      background: var(--result-bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .preset-btn:hover {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      transform: translateY(-1px);
-    }
-
-    .preset-btn:active {
-      transform: translateY(0);
-    }
-
-    /* Action buttons */
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
-
     .run-btn {
       font-family: 'Roboto', sans-serif;
       text-align: center;
-      padding: 13px 20px;
+      padding: 13px 24px;
       font-size: 16px;
       font-weight: 500;
       width: 100%;
@@ -427,28 +381,6 @@
       transform: translateY(1px) scale(0.99);
     }
 
-    .clear-btn {
-      font-family: 'Roboto', sans-serif;
-      padding: 13px 16px;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text);
-      background: transparent;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: transform 0.16s ease, background-color 0.15s ease;
-    }
-
-    .clear-btn:hover {
-      background: var(--menu-hover);
-      transform: translateY(-2px);
-    }
-
-    .clear-btn:active {
-      transform: translateY(0);
-    }
-
     #result {
       margin: 18px 0 0;
       padding: 14px;
@@ -456,7 +388,7 @@
       background-color: var(--result-bg);
       color: var(--result-text);
       font-size: 15px;
-      line-height: 1.5;
+      line-height: 1.45;
       word-break: break-word;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
@@ -466,14 +398,6 @@
       color: var(--result-pop-text);
       font-weight: 500;
       animation: resultPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .sub-stat {
-      display: block;
-      margin-top: 6px;
-      font-size: 13px;
-      font-weight: 400;
-      opacity: 0.88;
     }
 
     @keyframes resultPop {
@@ -561,31 +485,16 @@
       <input id="target" type="text" placeholder="How much range do you want?">
     </div>
 
-    <div class="presets">
-      <span class="presets-label">Target:</span>
-      <button type="button" class="preset-btn" data-target="10M">10M</button>
-      <button type="button" class="preset-btn" data-target="1B">1B</button>
-      <button type="button" class="preset-btn" data-target="10B">10B</button>
-      <button type="button" class="preset-btn" data-target="1Qa">1Qa</button>
-    </div>
+    <button id="run" class="run-btn">Run</button>
 
-    <div class="actions">
-      <button id="run" class="run-btn">Run</button>
-      <button id="clear" type="button" class="clear-btn">Clear</button>
-    </div>
-
-    <p id="result">You'll get _ in _ (press run)</p>
+    <p id="result">You'll get _ in _ minutes and _ seconds (press run)</p>
   </div>
 
   <script>
     const STORAGE_MODE_KEY = 'snipe_theme_mode';
     const STORAGE_COLOR_KEY = 'snipe_theme_color';
 
-    const rpsInput = document.getElementById('rps');
-    const currentInput = document.getElementById('current');
-    const targetInput = document.getElementById('target');
     const btn = document.getElementById('run');
-    const clearBtn = document.getElementById('clear');
     const resultEl = document.getElementById('result');
     const themeBtn = document.getElementById('themeBtn');
     const themeMenu = document.getElementById('themeMenu');
@@ -656,23 +565,6 @@
       }
     });
 
-    // Quick target preset buttons
-    document.querySelectorAll('.preset-btn').forEach((preset) => {
-      preset.addEventListener('click', () => {
-        targetInput.value = preset.getAttribute('data-target');
-        targetInput.focus();
-      });
-    });
-
-    // Press Enter in any input to run
-    [rpsInput, currentInput, targetInput].forEach((input) => {
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          btn.click();
-        }
-      });
-    });
-
     function parseShortNumber(str) {
       const cleaned = String(str).trim().replace(/,/g, "").toLowerCase();
 
@@ -722,55 +614,45 @@
     function formatDuration(totalSeconds) {
       if (totalSeconds <= 0) return "0 seconds";
 
-      const weekSec = 7 * 24 * 3600;
-      const daySec = 24 * 3600;
+      const weekSec = 604800; // 7 * 24 * 3600
+      const daySec = 86400;   // 24 * 3600
       const hourSec = 3600;
       const minSec = 60;
 
-      let rem = totalSeconds;
-      const weeks = Math.floor(rem / weekSec);
-      rem %= weekSec;
+      const weeks = Math.floor(totalSeconds / weekSec);
+      totalSeconds %= weekSec;
 
-      const days = Math.floor(rem / daySec);
-      rem %= daySec;
+      const days = Math.floor(totalSeconds / daySec);
+      totalSeconds %= daySec;
 
-      const hours = Math.floor(rem / hourSec);
-      rem %= hourSec;
+      const hours = Math.floor(totalSeconds / hourSec);
+      totalSeconds %= hourSec;
 
-      const minutes = Math.floor(rem / minSec);
-      const seconds = rem % minSec;
+      const minutes = Math.floor(totalSeconds / minSec);
+      const seconds = totalSeconds % minSec;
 
       const parts = [];
-      if (weeks > 0) parts.push(`${weeks} ${weeks === 1 ? 'week' : 'weeks'}`);
-      if (days > 0) parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
-      if (hours > 0) parts.push(`${hours} ${hours === 1 ? 'hour' : 'hours'}`);
-      if (minutes > 0) parts.push(`${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`);
-      if (seconds > 0) parts.push(`${seconds} ${seconds === 1 ? 'second' : 'seconds'}`);
+      if (weeks > 0) parts.push(`${weeks} ${weeks === 1 ? "week" : "weeks"}`);
+      if (days > 0) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
+      if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
+      if (minutes > 0) parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
+      if (seconds > 0) parts.push(`${seconds} ${seconds === 1 ? "second" : "seconds"}`);
 
-      return parts.join(", ");
+      if (parts.length === 1) return parts[0];
+      return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
     }
 
-    function triggerResultAnimation(htmlContent, isPop = true) {
-      resultEl.innerHTML = htmlContent;
+    function triggerResultAnimation(text) {
+      resultEl.textContent = text;
       resultEl.classList.remove('pop');
-      if (isPop) {
-        void resultEl.offsetWidth;
-        resultEl.classList.add('pop');
-      }
+      void resultEl.offsetWidth;
+      resultEl.classList.add('pop');
     }
-
-    clearBtn.addEventListener('click', () => {
-      rpsInput.value = '';
-      currentInput.value = '';
-      targetInput.value = '';
-      triggerResultAnimation("You'll get _ in _ (press run)", false);
-      rpsInput.focus();
-    });
 
     btn.addEventListener('click', () => {
-      const rphs = parseShortNumber(rpsInput.value);
-      const current = parseShortNumber(currentInput.value);
-      const target = parseShortNumber(targetInput.value);
+      const rphs = parseShortNumber(document.getElementById('rps').value);
+      const current = parseShortNumber(document.getElementById('current').value);
+      const target = parseShortNumber(document.getElementById('target').value);
 
       if (!rphs || rphs <= 0 || Number.isNaN(current) || Number.isNaN(target)) {
         triggerResultAnimation("Please enter valid numbers in all boxes.");
@@ -778,14 +660,10 @@
       }
 
       const rps = rphs * 2;
-      const neededRange = Math.max(0, target - current);
-      const totalSeconds = Math.ceil(neededRange / rps);
-      const shotsNeeded = Math.ceil(neededRange / rphs);
-      const durationText = formatDuration(totalSeconds);
+      const totalSeconds = Math.max(0, Math.ceil((target - current) / rps));
 
       triggerResultAnimation(
-        `You'll get ${formatShortNumber(target)} in ${durationText}` +
-        `<span class="sub-stat">Need ${formatShortNumber(neededRange)} more (~${formatShortNumber(shotsNeeded)} shots)</span>`
+        `You'll get ${formatShortNumber(target)} in ${formatDuration(totalSeconds)}`
       );
     });
   </script>
